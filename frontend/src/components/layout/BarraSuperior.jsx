@@ -31,10 +31,12 @@ export function BarraSuperior({ alertas }) {
       </form>
       <div className="topo-acoes">
         <button type="button" className="btn-icone" onClick={alternarTema} aria-label={tema === "claro" ? "Ativar tema escuro" : "Ativar tema claro"} title={tema === "claro" ? "Tema escuro" : "Tema claro"}>
-          {tema === "claro" ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+          <span key={tema} className="icone-tema">
+            {tema === "claro" ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+          </span>
         </button>
         <button type="button" className="btn-icone" onClick={abrirAlertas} aria-label={`${alertas} alertas de reposição`} title={`${alertas} alertas de reposição`}>
-          <Bell size={18} aria-hidden="true" />
+          <Bell size={18} aria-hidden="true" className={alertas > 0 ? "sino-alerta" : undefined} />
           {alertas > 0 && <span className="ponto">{alertas}</span>}
         </button>
         <div className="usuario">

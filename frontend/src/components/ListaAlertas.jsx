@@ -15,7 +15,7 @@ export function ListaAlertas({ produtos }) {
     );
   return (
     <ul className="lista-alertas">
-      {produtos.map((p) => {
+      {produtos.map((p, i) => {
         const pct = Math.min(100, (p.quantidade / Math.max(p.estoqueMinimo, 1)) * 100);
         return (
           <li key={p.id}>
@@ -25,7 +25,7 @@ export function ListaAlertas({ produtos }) {
                 {p.sku} · {p.quantidade} de {p.estoqueMinimo} un. mínimas · sugestão: comprar {sugestaoCompra(p)} un.
               </span>
               <div className="medidor" role="img" aria-label={`${p.quantidade} de ${p.estoqueMinimo} unidades mínimas`}>
-                <div style={{ width: `${pct}%`, background: situacao(p).chave === "SEM" ? "var(--critico)" : "var(--alerta-barra)" }} />
+                <div className="barra-crescer" style={{ width: `${pct}%`, background: situacao(p).chave === "SEM" ? "var(--critico)" : "var(--alerta-barra)", "--atraso": `${200 + i * 90}ms` }} />
               </div>
             </div>
             <SeloSituacao produto={p} />

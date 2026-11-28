@@ -153,18 +153,16 @@ O diagrama marca com **linhas tracejadas roxas** os pontos de integração. São
 - **Chave de API** separada para o N8N e o agente de IA.
 - Variáveis sensíveis (senha do banco, segredo do JWT) em arquivo `.env`, **fora do GitHub**.
 
-## 3.7 Estrutura de pastas planejada (Dias 7 e 8)
+## 3.7 Estrutura de pastas (front-end feito no Dia 7; back-end planejado para o Dia 8)
 
 ```
 smartstock/
-├── frontend/                # Dia 7
-│   ├── index.html
-│   ├── css/                 # design system (cores, componentes)
-│   ├── js/
-│   │   ├── api.js           # funções fetch com o token JWT
-│   │   ├── paginas/         # login, dashboard, produtos, movimentacoes, relatorios, configuracoes
-│   │   └── componentes/     # tabela, modal, gráfico, toast
-│   └── assets/
+├── frontend/                # Dia 7 — React + Vite (detalhes em frontend/README.md)
+│   ├── src/pages/           # login, dashboard, produtos, movimentacoes, relatorios, configuracoes
+│   ├── src/components/      # biblioteca de componentes (ui/), layout, gráficos
+│   ├── src/services/api.js  # acesso aos dados: demonstração ou API real (VITE_API_URL)
+│   ├── src/context/         # sessão, dados do estoque, avisos e tema
+│   └── src/styles/          # design tokens, componentes e animações
 ├── backend/                 # Dia 8
 │   ├── src/
 │   │   ├── app.js           # Express + middlewares

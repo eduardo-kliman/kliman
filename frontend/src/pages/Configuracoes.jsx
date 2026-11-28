@@ -31,11 +31,19 @@ function Linha({ titulo, descricao, children }) {
   );
 }
 
-function BotoesSalvar() {
+function BotoesSalvar({ aoDescartar }) {
   const { mostrar } = useToast();
   return (
     <div className="acoes-form">
-      <Botao variante="secundario">Descartar</Botao>
+      <Botao
+        variante="secundario"
+        onClick={() => {
+          aoDescartar();
+          mostrar("Alterações descartadas.", "info");
+        }}
+      >
+        Descartar
+      </Botao>
       <Botao icone={CheckCircle2} onClick={() => mostrar("Configurações salvas.")}>
         Salvar alterações
       </Botao>
@@ -44,8 +52,9 @@ function BotoesSalvar() {
 }
 
 function AbaEmpresa() {
+  const [versao, setVersao] = useState(0); // mudar a chave recria o formulário com os valores salvos
   return (
-    <>
+    <div key={versao}>
       <Cartao titulo="Dados da empresa" subtitulo="Aparecem no cabeçalho dos relatórios exportados" className="secao-config">
         <div className="cartao-corpo grade-form">
           <Campo id="c-razao" rotulo="Razão social" className="inteiro">
@@ -75,8 +84,8 @@ function AbaEmpresa() {
           </Campo>
         </div>
       </Cartao>
-      <BotoesSalvar />
-    </>
+      <BotoesSalvar aoDescartar={() => setVersao((v) => v + 1)} />
+    </div>
   );
 }
 
@@ -155,10 +164,13 @@ function AbaCategorias() {
   );
 }
 
+const ALERTAS_PADRAO = { email: true, whatsapp: false, resumo: true };
+
 function AbaAlertas() {
-  const [config, setConfig] = useState({ email: true, whatsapp: false, resumo: true });
+  const [config, setConfig] = useState(ALERTAS_PADRAO);
+  const [versao, setVersao] = useState(0);
   return (
-    <>
+    <div key={versao}>
       <Cartao titulo="Regras de estoque" subtitulo="Valores padrão aplicados a novos produtos" className="secao-config">
         <div className="cartao-corpo grade-form">
           <Campo id="c-minimo" rotulo="Estoque mínimo padrão" ajuda="Sugerido ao cadastrar um novo produto.">
@@ -188,16 +200,23 @@ function AbaAlertas() {
           </Linha>
         </div>
       </Cartao>
-      <BotoesSalvar />
-    </>
+      <BotoesSalvar
+        aoDescartar={() => {
+          setConfig(ALERTAS_PADRAO);
+          setVersao((v) => v + 1);
+        }}
+      />
+    </div>
   );
 }
 
 function AbaUsuarios() {
   const { usuarios } = useEstoque();
+  const { mostrar } = useToast();
+  const emBreve = () => mostrar("O cadastro e a edição de usuários serão ativados com a API (Dia 8).", "info");
   return (
     <>
-      <Cartao titulo="Usuários" subtitulo={`${usuarios.length} usuários ativos`} acoes={<Botao icone={Plus}>Convidar usuário</Botao>} className="secao-config">
+      <Cartao titulo="Usuários" subtitulo={`${usuarios.length} usuários ativos`} acoes={<Botao icone={Plus} onClick={emBreve}>Convidar usuário</Botao>} className="secao-config">
         <Tabela
           rotulo="Usuários"
           linhas={usuarios}
@@ -217,7 +236,7 @@ function AbaUsuarios() {
             { chave: "email", titulo: "E-mail" },
             { chave: "perfil", titulo: "Perfil", render: (u) => <Selo tom="info">{PERFIS[u.perfil]}</Selo> },
             { chave: "status", titulo: "Status", render: () => <Selo tom="ok" icone={CheckCircle2}>Ativo</Selo> },
-            { chave: "acoes", titulo: "Ações", alinhar: "direita", render: (u) => <BotaoIcone icone={Pencil} rotulo={`Editar ${u.nome}`} /> },
+            { chave: "acoes", titulo: "Ações", alinhar: "direita", render: (u) => <BotaoIcone icone={Pencil} rotulo={`Editar ${u.nome}`} onClick={emBreve} /> },
           ]}
         />
       </Cartao>

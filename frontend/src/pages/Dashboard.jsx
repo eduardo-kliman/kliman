@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, ArrowLeftRight, ArrowRight, Box, DollarSign, FileBarChart, Layers } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, ArrowRight, Box, CheckCircle2, DollarSign, FileBarChart, Layers } from "lucide-react";
 import { CabecalhoPagina, Cartao, CartaoKpi, Selo } from "../components/ui";
 import { GraficoMovimentacoes, LegendaMovimentacoes } from "../components/graficos/GraficoMovimentacoes";
 import { GraficoCategorias } from "../components/graficos/GraficoCategorias";
@@ -19,6 +20,8 @@ export default function Dashboard() {
   const k = indicadores(produtos, movimentacoes, referencia);
   const alertas = produtosParaRepor(produtos);
   const recentes = ordenarRecentes(movimentacoes).slice(0, 6);
+  const [ocultas, setOcultas] = useState({});
+  const alternarSerie = (chave) => setOcultas((o) => ({ ...o, [chave]: !o[chave] }));
 
   return (
     <>
@@ -40,26 +43,32 @@ export default function Dashboard() {
       />
 
       <section className="kpis" aria-label="Indicadores">
-        <CartaoKpi titulo="Produtos cadastrados" valor={numero(k.totalProdutos)} rodape={`em ${categorias.length} categorias`} icone={Box} />
-        <CartaoKpi titulo="Itens em estoque" valor={numero(k.totalItens)} rodape="unidades disponíveis" icone={Layers} />
-        <CartaoKpi titulo="Valor em estoque" valor={moeda(k.valorTotal)} rodape="quantidade × preço de venda" icone={DollarSign} />
+        <CartaoKpi titulo="Produtos cadastrados" valor={k.totalProdutos} formatar={numero} rodape={`em ${categorias.length} categorias`} icone={Box} />
+        <CartaoKpi titulo="Itens em estoque" valor={k.totalItens} formatar={numero} rodape="unidades disponíveis" icone={Layers} />
+        <CartaoKpi titulo="Valor em estoque" valor={k.valorTotal} formatar={moeda} rodape="quantidade × preço de venda" icone={DollarSign} />
         <CartaoKpi
           titulo="Estoque baixo"
-          valor={numero(k.paraRepor)}
+          valor={k.paraRepor} formatar={numero}
           rodape={
-            <Selo tom="critico" icone={AlertTriangle}>
-              precisam de reposição
-            </Selo>
+            k.paraRepor > 0 ? (
+              <Selo tom="critico" icone={AlertTriangle}>
+                {k.paraRepor === 1 ? "precisa de reposição" : "precisam de reposição"}
+              </Selo>
+            ) : (
+              <Selo tom="ok" icone={CheckCircle2}>
+                tudo acima do mínimo
+              </Selo>
+            )
           }
           icone={AlertTriangle}
           critico={k.paraRepor > 0}
         />
-        <CartaoKpi titulo="Movimentações no mês" valor={numero(k.movimentacoesMes)} rodape={`${k.entradasMes} entradas · ${k.saidasMes} saídas`} icone={ArrowLeftRight} />
+        <CartaoKpi titulo="Movimentações no mês" valor={k.movimentacoesMes} formatar={numero} rodape={`${k.entradasMes} entradas · ${k.saidasMes} saídas`} icone={ArrowLeftRight} />
       </section>
 
       <section className="grade-2">
-        <Cartao titulo="Entradas x Saídas" subtitulo="Unidades movimentadas nos últimos 6 meses (junho inclui a carga inicial do estoque)" acoes={<LegendaMovimentacoes />} corpo>
-          <GraficoMovimentacoes dados={serieMensal(movimentacoes, referencia, 6)} />
+        <Cartao titulo="Entradas x Saídas" subtitulo="Unidades movimentadas nos últimos 6 meses (junho inclui a carga inicial do estoque)" acoes={<LegendaMovimentacoes ocultas={ocultas} aoAlternar={alternarSerie} />} corpo>
+          <GraficoMovimentacoes dados={serieMensal(movimentacoes, referencia, 6)} ocultas={ocultas} />
         </Cartao>
         <Cartao titulo="Valor por categoria" subtitulo="Valor total em estoque (R$)" corpo>
           <GraficoCategorias dados={valorPorCategoria(produtos, categorias)} />

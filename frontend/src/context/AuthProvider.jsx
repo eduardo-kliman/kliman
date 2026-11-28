@@ -13,14 +13,14 @@ export function AuthProvider({ children }) {
   const [bloqueadoAte, setBloqueadoAte] = useState(0);
 
   const login = useCallback(
-    async (email, senha) => {
+    async (email, senha, manterConectado = true) => {
       if (Date.now() < bloqueadoAte) {
         const minutos = Math.ceil((bloqueadoAte - Date.now()) / 60000);
         throw new Error(`Acesso bloqueado por excesso de tentativas. Tente novamente em ${minutos} min.`);
       }
       try {
         const resposta = await api.auth.login(email, senha);
-        salvarSessao(resposta);
+        salvarSessao(resposta, manterConectado);
         setSessao(resposta);
         setTentativas(0);
         return resposta.usuario;

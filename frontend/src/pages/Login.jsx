@@ -17,6 +17,8 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [verSenha, setVerSenha] = useState(false);
+  const [manterConectado, setManterConectado] = useState(true);
+  const [mostrarAjudaSenha, setMostrarAjudaSenha] = useState(false);
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState("");
   const [entrando, setEntrando] = useState(false);
@@ -33,7 +35,7 @@ export default function Login() {
     if (Object.keys(encontrados).length) return;
     setEntrando(true);
     try {
-      await login(email, senha);
+      await login(email, senha, manterConectado);
       navegar(local.state?.de || "/dashboard", { replace: true });
     } catch (erro) {
       setErroGeral(erro.message);
@@ -106,12 +108,17 @@ export default function Login() {
           </Campo>
           <div className="login-linha">
             <label>
-              <input type="checkbox" defaultChecked /> Manter conectado
+              <input type="checkbox" checked={manterConectado} onChange={(e) => setManterConectado(e.target.checked)} /> Manter conectado
             </label>
-            <a href="#/login" onClick={(e) => e.preventDefault()}>
+            <button type="button" className="btn btn-texto" aria-expanded={mostrarAjudaSenha} onClick={() => setMostrarAjudaSenha((v) => !v)}>
               Esqueci minha senha
-            </a>
+            </button>
           </div>
+          {mostrarAjudaSenha && (
+            <Aviso tom="info">
+              Por segurança, a senha é redefinida pelo administrador do sistema. Peça a ele um novo acesso. A recuperação por e-mail chega com a API (Dia 8).
+            </Aviso>
+          )}
           <Botao type="submit" bloco carregando={entrando}>
             Entrar <ArrowRight size={18} aria-hidden="true" />
           </Botao>

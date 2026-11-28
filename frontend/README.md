@@ -9,7 +9,7 @@ Requisito: Node.js 18 ou superior.
 ```bash
 npm install        # instala as dependências
 npm run dev        # ambiente de desenvolvimento (http://localhost:5173)
-npm test           # 35 testes (Vitest + Testing Library)
+npm test           # 38 testes (Vitest + Testing Library)
 npm run lint       # verificação de código (ESLint)
 npm run build      # gera a versão de produção em dist/
 npm run build:pages  # gera a versão publicada no GitHub Pages em ../app/
@@ -52,7 +52,7 @@ src/
 │   ├── ListaAlertas.jsx
 │   └── AssistenteIA.jsx     ← painel do assistente (base para o Dia 9)
 ├── context/                 ← estado global: sessão, dados do estoque, avisos e tema
-├── hooks/                   ← useAuth, useEstoque, useToast, useTema, usePaginacao, useCoresTema
+├── hooks/                   ← useAuth, useEstoque, useToast, useTema, usePaginacao, useCoresTema, useContagem, useMovimentoReduzido
 ├── services/
 │   ├── api.js               ← ponto único de acesso aos dados (escolhe demonstração ou API real)
 │   ├── mockApi.js           ← API de demonstração (mesmas regras do banco)
@@ -63,11 +63,13 @@ src/
 │   ├── validacao.js         ← validação dos formulários
 │   ├── permissoes.js        ← matriz de permissões por perfil (RN12)
 │   ├── formatadores.js      ← moeda, números e datas no padrão brasileiro
-│   └── exportar.js          ← exportação para CSV (Excel)
+│   ├── exportar.js          ← exportação para CSV (Excel)
+│   └── ondulacao.js         ← efeito de onda ao clicar
 ├── data/seed.js             ← dados de exemplo (iguais a database/seed.sql)
 └── styles/
     ├── tokens.css           ← cores, tipografia e espaçamentos (temas claro e escuro)
-    └── global.css           ← layout, componentes, responsividade e impressão
+    ├── global.css           ← layout, componentes, responsividade e impressão
+    └── animacoes.css        ← animações e micro-interações
 ```
 
 ## Componentes reutilizáveis
@@ -83,7 +85,7 @@ Importados de `src/components/ui`:
 | `Tabela` | Tabela genérica por configuração de colunas, com estado vazio e rodapé de totais |
 | `Paginacao` + hook `usePaginacao` | Paginação real das listas |
 | `Modal`, `DialogoConfirmacao` | Janelas com foco, tecla Esc e confirmação de exclusão |
-| `Aviso`, `Alternador`, `Chave`, `CabecalhoPagina`, `Carregando` | Avisos, controle Entrada/Saída, interruptor, título de página e carregamento |
+| `Aviso`, `Alternador`, `Chave`, `CabecalhoPagina`, `Carregando`, `EsqueletoPagina` | Avisos, controle Entrada/Saída com pílula deslizante, interruptor, título de página e carregamento com esqueleto |
 
 ## Integração com a API (Dia 8)
 
@@ -94,9 +96,21 @@ As telas nunca acessam dados diretamente: elas usam o contexto `EstoqueProvider`
 
 No modo demonstração, a data de referência é **26/11/2026 16:30**, a mesma dos dados de exemplo e da documentação, para os números serem sempre iguais aos do banco.
 
+## Animações
+
+Ficam em [`src/styles/animacoes.css`](src/styles/animacoes.css), mais três peças em JavaScript:
+
+- `hooks/useContagem.js`: contagem animada dos indicadores, de 0 até o valor;
+- `utils/ondulacao.js`: onda no ponto do clique em botões, abas e menus;
+- gráficos: o Recharts anima as barras (`isAnimationActive`), e as barras de categoria e os medidores crescem com CSS.
+
+Todas respeitam a preferência **"reduzir movimento"** do sistema operacional, pelo hook `useMovimentoReduzido` e por uma regra `@media (prefers-reduced-motion: reduce)`. Também usam só `transform` e `opacity`, que o navegador anima sem travar a página.
+
 ## Acessibilidade e responsividade
 
 - Contraste AA nos dois temas, foco visível, navegação por teclado e rótulos em todos os campos.
+- Modais prendem o foco (Tab circula dentro da janela), fecham com Esc e devolvem o foco ao botão que os abriu.
+- Números animados têm uma versão fixa para leitores de tela.
 - Situações informadas por ícone + texto, nunca só por cor.
 - Gráficos com descrição textual para leitores de tela.
 - Computador: menu lateral completo. Tablet (até 1024 px): menu recolhido em ícones. Celular (até 640 px): menu inferior, formulários em uma coluna e tabelas com rolagem própria.

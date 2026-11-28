@@ -20,13 +20,13 @@ Entre com uma das contas de demonstração (botões na tela de login) ou com `ed
 | **Capturas de tela das telas desenvolvidas** | [`frontend/capturas/`](frontend/capturas/) (26 imagens: telas, estados, tema escuro, perfil Operador e celular) |
 | **README atualizado** | Este arquivo e o [`frontend/README.md`](frontend/README.md) (detalhes técnicos) |
 | **Link do protótipo no Figma** | `<cole aqui o link do Figma>` (veja o [passo a passo](docs/04-prototipo.md#46-como-montar-o-protótipo-no-figma-e-gerar-o-link)) |
-| **Vídeo demonstrando a navegação** | [`entrega/dia7-video-navegacao.mp4`](entrega/dia7-video-navegacao.mp4) (2 min, com legendas) |
+| **Vídeo demonstrando a navegação** | [`entrega/dia7-video-navegacao.mp4`](entrega/dia7-video-navegacao.mp4) (2 min 16 s, com legendas, mostrando as animações) |
 
 ### Telas obrigatórias
 
 | Tela | O que foi pedido | O que foi entregue |
 |---|---|---|
-| **Login** | E-mail, senha, botão de acesso, layout profissional | Validação dos campos, mostrar/ocultar senha, mensagem de erro, bloqueio após 5 tentativas e contas de demonstração |
+| **Login** | E-mail, senha, botão de acesso, layout profissional | Validação dos campos, mostrar/ocultar senha, "Manter conectado", "Esqueci minha senha", mensagem de erro, bloqueio após 5 tentativas e contas de demonstração |
 | **Dashboard** | Total de produtos, quantidade em estoque, estoque baixo, movimentações recentes, indicadores visuais | 5 indicadores, gráfico de entradas x saídas (Recharts), valor por categoria, alertas com botão **Repor** e movimentações recentes |
 | **Gestão de Produtos** | Visualizar, cadastrar, editar e excluir | Tabela com busca, filtros e paginação; cadastro e edição com validação; exclusão com confirmação (inativa se houver histórico); exportação CSV |
 | **Movimentação de Estoque** | Entrada, saída e histórico | Formulário com prévia do saldo, bloqueio de saída sem saldo, avisos de alerta e histórico com filtros e paginação |
@@ -53,6 +53,24 @@ Entre com uma das contas de demonstração (botões na tela de login) ou com `ed
 
 **Diferenciais:** bibliotecas de componentes ([Recharts](https://recharts.org) para gráficos, [Lucide](https://lucide.dev) para ícones e React Router), dashboard com gráficos, **tema personalizado claro/escuro** e interface inspirada em sistemas corporativos. Também há controle de acesso por perfil (Administrador, Gestor e Operador) e um assistente de IA que serve de base para o Dia 9.
 
+### Animações e interações
+
+| Onde | O que acontece |
+|---|---|
+| Troca de tela | A nova tela entra deslizando suavemente; cartões e linhas de tabela aparecem em sequência |
+| Indicadores do dashboard | Os números contam de 0 até o valor; o cartão sobe e o ícone gira ao passar o mouse |
+| Gráfico de entradas x saídas | As barras crescem a partir do eixo; a coluna sob o mouse fica em destaque com dica de valores e saldo do mês; a **legenda é clicável** e esconde ou mostra cada série |
+| Valor por categoria e alertas | As barras crescem uma após a outra; a linha sob o mouse é destacada |
+| Botões e menus | Sobem levemente ao passar o mouse, "afundam" ao clicar e mostram uma **onda** no ponto do clique |
+| Entrada / Saída | Uma pílula desliza até a opção escolhida |
+| Formulários | Campos com erro tremem e a mensagem aparece suavemente |
+| Janelas (modais) e avisos | Abrem com efeito de escala; os avisos têm barra de tempo |
+| Barra superior | O sino balança quando há alertas; o ícone do tema gira; a troca de tema tem transição suave |
+| Assistente de IA | O botão pulsa e muda de cor; o painel abre a partir do canto e mostra "digitando..." antes da resposta |
+| Carregamento | Esqueleto com brilho no lugar de uma tela vazia |
+
+Quem ativou **"reduzir movimento"** nas configurações de acessibilidade do sistema vê tudo sem animação.
+
 ### Pronto para o Dia 8 (API e banco)
 
 Todas as telas leem e gravam dados por uma única camada, [`frontend/src/services/api.js`](frontend/src/services/api.js):
@@ -64,9 +82,9 @@ Todas as telas leem e gravam dados por uma única camada, [`frontend/src/service
 
 | Verificação | Resultado |
 |---|---|
-| Testes unitários e de componentes (Vitest + Testing Library) | 35 testes passando (`npm test`) |
+| Testes unitários e de componentes (Vitest + Testing Library) | 38 testes passando (`npm test`) |
 | Lint (ESLint) | Sem erros (`npm run lint`) |
-| Teste ponta a ponta no navegador (Playwright) | 48 verificações: login, cadastro, edição, exclusão, entradas, saídas, relatórios, exportação, perfis, tema e celular |
+| Teste ponta a ponta no navegador (Playwright) | 54 verificações: login, cadastro, edição, exclusão, entradas, saídas, relatórios, exportação, perfis, tema, celular e animações |
 | Consistência com o banco | Indicadores idênticos aos do PostgreSQL: 12 produtos, 318 itens, R$ 66.514,00, 4 com estoque baixo e 42 movimentações no mês |
 
 ### Como rodar o front-end

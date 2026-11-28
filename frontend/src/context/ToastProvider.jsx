@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { CheckCircle2, AlertCircle } from "lucide-react";
+import { CheckCircle2, AlertCircle, Info } from "lucide-react";
 import { ToastContext } from "./contextos";
 
 /** Mensagens rápidas de confirmação ou erro no rodapé da tela. */
@@ -21,7 +21,7 @@ export function ToastProvider({ children }) {
       <div className="toasts" role="status" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className={`toast ${t.tipo}`}>
-            {t.tipo === "erro" ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
+            {t.tipo === "erro" ? <AlertCircle size={18} aria-hidden="true" /> : t.tipo === "info" ? <Info size={18} aria-hidden="true" /> : <CheckCircle2 size={18} aria-hidden="true" />}
             {t.mensagem}
           </div>
         ))}

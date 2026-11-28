@@ -54,10 +54,38 @@ describe("fluxo da aplicação", () => {
     renderizar();
     await entrarComo("Administrador");
     const kpis = await screen.findByRole("region", { name: "Indicadores" });
-    expect(within(kpis).getByText("12")).toBeInTheDocument();
-    expect(within(kpis).getByText("318")).toBeInTheDocument();
-    expect(within(kpis).getByText("42")).toBeInTheDocument();
+    // Valor lido pelo leitor de tela (o número visível é animado)
+    const valores = [...kpis.querySelectorAll(".kpi-valor .sr-only")].map((e) => e.textContent.replace(/\s/g, " "));
+    expect(valores).toEqual(["12", "318", "R$ 66.514,00", "4", "42"]);
     expect(screen.getByRole("link", { name: /Relatórios/ })).toBeInTheDocument();
+  });
+
+  it("legenda do gráfico mostra e esconde séries, mantendo pelo menos uma visível", async () => {
+    renderizar();
+    await entrarComo("Administrador");
+    const entradas = await screen.findByRole("button", { name: "Entradas" });
+    const saidas = screen.getByRole("button", { name: "Saídas" });
+    expect(entradas).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(entradas);
+    expect(entradas).toHaveAttribute("aria-pressed", "false");
+    expect(saidas).toBeDisabled(); // última série visível não pode ser escondida
+    await userEvent.click(entradas);
+    expect(saidas).not.toBeDisabled();
+  });
+
+  it("'Manter conectado' desmarcado guarda a sessão só na aba (sessionStorage)", async () => {
+    renderizar();
+    await userEvent.click(screen.getByLabelText("Manter conectado"));
+    await entrarComo("Gestor de estoque");
+    await screen.findByRole("region", { name: "Indicadores" });
+    expect(sessionStorage.getItem("smartstock:sessao")).toContain("carlos.lima");
+    expect(localStorage.getItem("smartstock:sessao")).toBeNull();
+  });
+
+  it("'Esqueci minha senha' explica como recuperar o acesso", async () => {
+    renderizar();
+    await userEvent.click(screen.getByRole("button", { name: "Esqueci minha senha" }));
+    expect(screen.getByText(/redefinida pelo administrador/)).toBeInTheDocument();
   });
 
   it("operador não vê Relatórios nem Configurações (RN12)", async () => {

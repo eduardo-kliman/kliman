@@ -6,4 +6,4 @@ export { Selo, SeloSituacao } from "./Selo";
 export { Tabela } from "./Tabela";
 export { Paginacao } from "./Paginacao";
 export { Modal, DialogoConfirmacao } from "./Modal";
-export { Aviso, Chave, Alternador, CabecalhoPagina, Carregando } from "./Diversos";
+export { Aviso, Chave, Alternador, CabecalhoPagina, Carregando, EsqueletoPagina } from "./Diversos";

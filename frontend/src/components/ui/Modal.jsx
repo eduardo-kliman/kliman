@@ -8,14 +8,32 @@ export function Modal({ titulo, aoFechar, pequeno = false, rodape, children, rot
   const fecharRef = useRef(aoFechar);
   fecharRef.current = aoFechar;
 
-  // Foco inicial só ao abrir (não a cada renderização, senão o foco "pula" enquanto o usuário digita)
+  // Foco inicial só ao abrir (não a cada renderização, senão o foco "pula" enquanto o usuário digita).
+  // Ao fechar, o foco volta para o botão que abriu o modal.
   useEffect(() => {
+    const anterior = document.activeElement;
     const seletor = focarRodape ? ".modal-rodape button" : "input:not([disabled]), select, textarea, .modal-rodape button";
     ref.current?.querySelector(seletor)?.focus();
+    return () => anterior?.focus?.();
   }, [focarRodape]);
 
+  // Esc fecha; Tab e Shift+Tab circulam só dentro do modal.
   useEffect(() => {
-    const tecla = (e) => e.key === "Escape" && fecharRef.current();
+    const tecla = (e) => {
+      if (e.key === "Escape") return fecharRef.current();
+      if (e.key !== "Tab" || !ref.current) return;
+      const focaveis = [...ref.current.querySelectorAll("button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]")];
+      if (!focaveis.length) return;
+      const primeiro = focaveis[0];
+      const ultimo = focaveis[focaveis.length - 1];
+      if (e.shiftKey && document.activeElement === primeiro) {
+        e.preventDefault();
+        ultimo.focus();
+      } else if (!e.shiftKey && document.activeElement === ultimo) {
+        e.preventDefault();
+        primeiro.focus();
+      }
+    };
     document.addEventListener("keydown", tecla);
     return () => document.removeEventListener("keydown", tecla);
   }, []);

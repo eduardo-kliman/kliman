@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { movimentoReduzido } from "../hooks/useMovimentoReduzido";
 import { Send, Sparkles, X } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useEstoque } from "../hooks/useEstoque";
@@ -50,10 +51,21 @@ export function AssistenteIA() {
     chatRef.current?.scrollTo({ top: chatRef.current.scrollHeight });
   }, [mensagens, aberto]);
 
+  const espera = useRef(null);
+  useEffect(() => () => clearTimeout(espera.current), []);
+
+  // Mostra "digitando..." por um instante antes da resposta (direto, se "reduzir movimento" estiver ativo)
   const perguntar = (pergunta) => {
     if (!pergunta.trim()) return;
-    setMensagens((m) => [...m, { de: "usuario", texto: pergunta }, { de: "ia", ...responder(pergunta, dados) }]);
+    const resposta = { de: "ia", ...responder(pergunta, dados) };
     setTexto("");
+    if (movimentoReduzido()) {
+      setMensagens((m) => [...m, { de: "usuario", texto: pergunta }, resposta]);
+      return;
+    }
+    setMensagens((m) => [...m, { de: "usuario", texto: pergunta }, { de: "ia", digitando: true }]);
+    clearTimeout(espera.current);
+    espera.current = setTimeout(() => setMensagens((m) => [...m.filter((x) => !x.digitando), resposta]), 700);
   };
 
   return (
@@ -77,6 +89,13 @@ export function AssistenteIA() {
           <div className="chat" ref={chatRef} aria-live="polite">
             {mensagens.map((m, i) => (
               <div key={i} className={`msg ${m.de === "ia" ? "ia" : "usuario-msg"}`}>
+                {m.digitando && (
+                  <span className="digitando" aria-label="Assistente digitando">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                )}
                 {m.texto}
                 {m.itens && (
                   <ul>

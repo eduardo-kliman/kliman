@@ -5,6 +5,7 @@ import { afterEach } from "vitest";
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 // O jsdom não implementa ResizeObserver (usado pelo ResponsiveContainer do Recharts).

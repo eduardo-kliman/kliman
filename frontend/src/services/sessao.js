@@ -1,27 +1,46 @@
 // Guarda a sessão (token JWT e usuário) no navegador.
+// "Manter conectado" marcado → localStorage (continua após fechar o navegador).
+// Desmarcado → sessionStorage (a sessão termina ao fechar a aba).
 const CHAVE = "smartstock:sessao";
 
-export function lerSessao() {
+function armazenamentos() {
+  const lista = [];
   try {
-    return JSON.parse(localStorage.getItem(CHAVE)) || null;
+    lista.push(localStorage, sessionStorage);
   } catch {
-    return null;
+    /* armazenamento bloqueado (ex.: navegação privada restrita) */
   }
+  return lista;
 }
 
-export function salvarSessao(sessao) {
+export function lerSessao() {
+  for (const armazenamento of armazenamentos()) {
+    try {
+      const sessao = JSON.parse(armazenamento.getItem(CHAVE));
+      if (sessao) return sessao;
+    } catch {
+      /* valor inválido: ignora */
+    }
+  }
+  return null;
+}
+
+export function salvarSessao(sessao, manterConectado = true) {
+  limparSessao();
   try {
-    localStorage.setItem(CHAVE, JSON.stringify(sessao));
+    (manterConectado ? localStorage : sessionStorage).setItem(CHAVE, JSON.stringify(sessao));
   } catch {
-    /* navegação privada sem armazenamento: a sessão dura até recarregar */
+    /* sem armazenamento: a sessão dura até recarregar a página */
   }
 }
 
 export function limparSessao() {
-  try {
-    localStorage.removeItem(CHAVE);
-  } catch {
-    /* nada a limpar */
+  for (const armazenamento of armazenamentos()) {
+    try {
+      armazenamento.removeItem(CHAVE);
+    } catch {
+      /* nada a limpar */
+    }
   }
 }
 

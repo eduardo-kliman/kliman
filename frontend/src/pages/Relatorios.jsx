@@ -228,9 +228,7 @@ export default function Relatorios() {
             <div className="cartao-cab">
               <div>
                 <h2 style={{ fontSize: 15 }}>Resumo por produto</h2>
-                <p>
-                  Período de {isoParaBR(inicioISO || "")} a {isoParaBR(fimISO || "")}, ordenado pelas saídas
-                </p>
+                <p>{periodoValido ? `Período de ${isoParaBR(inicioISO)} a ${isoParaBR(fimISO)}, ordenado pelas saídas` : "Informe um período válido para ver o resumo"}</p>
               </div>
             </div>
             <Tabela

@@ -23,10 +23,12 @@ export function Chave({ id, rotulo, ligado, aoMudar, desabilitado }) {
   );
 }
 
-/** Controle segmentado (ex.: Entrada | Saída). opcoes: [{ valor, rotulo, icone, className }] */
+/** Controle segmentado (ex.: Entrada | Saída). A pílula branca desliza até a opção escolhida. */
 export function Alternador({ rotulo, valor, opcoes, aoMudar }) {
+  const indice = Math.max(0, opcoes.findIndex((o) => o.valor === valor));
   return (
-    <div className="alternador" role="radiogroup" aria-label={rotulo}>
+    <div className="alternador" role="radiogroup" aria-label={rotulo} style={{ "--indice": indice, "--opcoes": opcoes.length }}>
+      <span className="alternador-pilula" aria-hidden="true" />
       {opcoes.map(({ valor: v, rotulo: r, icone: Icone, className }) => (
         <button key={v} type="button" role="radio" aria-checked={valor === v} className={className} onClick={() => aoMudar(v)}>
           {Icone && <Icone size={18} aria-hidden="true" />}
@@ -47,6 +49,24 @@ export function CabecalhoPagina({ titulo, descricao, acoes }) {
         {descricao && <p>{descricao}</p>}
       </div>
       {acoes && <div className="acoes">{acoes}</div>}
+    </div>
+  );
+}
+
+/** Esqueleto com brilho enquanto os dados carregam (no lugar de uma tela vazia). */
+export function EsqueletoPagina() {
+  return (
+    <div className="esqueleto" role="status" aria-label="Carregando dados do estoque">
+      <div className="esq esq-titulo" />
+      <div className="esq-grade">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="esq esq-cartao" />
+        ))}
+      </div>
+      <div className="esq-grade esq-grade-2">
+        <div className="esq esq-bloco" />
+        <div className="esq esq-bloco" />
+      </div>
     </div>
   );
 }
