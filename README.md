@@ -1,15 +1,89 @@
 # SmartStock — Plataforma Inteligente de Gestão de Estoque
 
 > Projeto Integrador do **Programa de Estágio de Férias — Desenvolvimento de Software (DEV)**\
-> **Dia 6 — Planejamento e estruturação da solução**
+> **Dia 6:** planejamento · **Dia 7:** front-end em React · Dia 8: back-end e banco · Dia 9: IA e automação
 
 O **SmartStock** é uma plataforma web que ajuda empresas a controlar o estoque: cadastro de produtos, entradas e saídas, estoque mínimo com alertas automáticos de reposição, dashboard com indicadores, relatórios gerenciais e, no Dia 9, integração com **Inteligência Artificial** e **N8N**.
 
-![Dashboard do SmartStock](prototipo/capturas/02-dashboard.png)
+![Dashboard do SmartStock em React](frontend/capturas/02-dashboard.png)
+
+**Abrir o sistema online:** [eduardo-kliman.github.io/kliman/app/](https://eduardo-kliman.github.io/kliman/app/) (o GitHub Pages precisa estar ativado; veja [Publicação](#publicação-no-github-pages)).
+Entre com uma das contas de demonstração (botões na tela de login) ou com `eduardo.meireles@smartstock.com` e a senha `SmartStock@2026`.
 
 ---
 
-## Entregáveis do Dia 6
+## Entregáveis do Dia 7 — Front-end
+
+| Entregável exigido | Onde está |
+|---|---|
+| **Link do GitHub** | [github.com/eduardo-kliman/kliman](https://github.com/eduardo-kliman/kliman) · código em [`frontend/`](frontend/) |
+| **Capturas de tela das telas desenvolvidas** | [`frontend/capturas/`](frontend/capturas/) (26 imagens: telas, estados, tema escuro, perfil Operador e celular) |
+| **README atualizado** | Este arquivo e o [`frontend/README.md`](frontend/README.md) (detalhes técnicos) |
+| **Link do protótipo no Figma** | `<cole aqui o link do Figma>` (veja o [passo a passo](docs/04-prototipo.md#46-como-montar-o-protótipo-no-figma-e-gerar-o-link)) |
+| **Vídeo demonstrando a navegação** | [`entrega/dia7-video-navegacao.mp4`](entrega/dia7-video-navegacao.mp4) (2 min, com legendas) |
+
+### Telas obrigatórias
+
+| Tela | O que foi pedido | O que foi entregue |
+|---|---|---|
+| **Login** | E-mail, senha, botão de acesso, layout profissional | Validação dos campos, mostrar/ocultar senha, mensagem de erro, bloqueio após 5 tentativas e contas de demonstração |
+| **Dashboard** | Total de produtos, quantidade em estoque, estoque baixo, movimentações recentes, indicadores visuais | 5 indicadores, gráfico de entradas x saídas (Recharts), valor por categoria, alertas com botão **Repor** e movimentações recentes |
+| **Gestão de Produtos** | Visualizar, cadastrar, editar e excluir | Tabela com busca, filtros e paginação; cadastro e edição com validação; exclusão com confirmação (inativa se houver histórico); exportação CSV |
+| **Movimentação de Estoque** | Entrada, saída e histórico | Formulário com prévia do saldo, bloqueio de saída sem saldo, avisos de alerta e histórico com filtros e paginação |
+| **Relatórios** | Produtos cadastrados, estoque baixo, resumo das movimentações | Os 3 relatórios pedidos + valor por categoria, com totais, filtro de período e exportação para Excel (CSV) e PDF |
+| + **Configurações** | (prevista no protótipo do Dia 6) | Empresa, categorias, alertas, usuários e perfis, integrações e tema |
+
+| Login | Gestão de Produtos | Movimentação de Estoque |
+|---|---|---|
+| ![](frontend/capturas/01-login.png) | ![](frontend/capturas/03-produtos.png) | ![](frontend/capturas/04-movimentacoes-entrada.png) |
+| **Relatórios** | **Tema escuro** | **Celular** |
+| ![](frontend/capturas/05b-relatorios-estoque-baixo.png) | ![](frontend/capturas/07-tema-escuro-dashboard.png) | ![](frontend/capturas/09b-celular-dashboard.png) |
+
+### Requisitos atendidos
+
+| Requisito | Como foi atendido |
+|---|---|
+| Ser responsivo | Layout em grade que se adapta a computador, tablet (menu recolhido) e celular (menu inferior), sem rolagem lateral |
+| Navegação funcional | React Router com rotas protegidas por login e por perfil de acesso, página 404 |
+| Componentes reutilizáveis | Biblioteca própria em [`frontend/src/components/ui/`](frontend/src/components/ui/): Botão, Campo, Seleção, Cartão, Indicador, Selo, Tabela, Paginação, Modal, Diálogo de confirmação, Aviso, Alternador, Chave |
+| Seguir o protótipo da Atividade 6 | Mesmas telas, cores, tipografia, componentes e dados do protótipo do Dia 6 |
+| Layout profissional | Design system com tokens, hierarquia visual e estados de carregamento, vazio e erro |
+| Boas práticas de organização | Pastas por responsabilidade (páginas, componentes, contextos, hooks, serviços, utilitários), ESLint e testes automatizados |
+| README atualizado e publicado no GitHub | Este repositório |
+
+**Diferenciais:** bibliotecas de componentes ([Recharts](https://recharts.org) para gráficos, [Lucide](https://lucide.dev) para ícones e React Router), dashboard com gráficos, **tema personalizado claro/escuro** e interface inspirada em sistemas corporativos. Também há controle de acesso por perfil (Administrador, Gestor e Operador) e um assistente de IA que serve de base para o Dia 9.
+
+### Pronto para o Dia 8 (API e banco)
+
+Todas as telas leem e gravam dados por uma única camada, [`frontend/src/services/api.js`](frontend/src/services/api.js):
+
+- **Sem configuração:** usa a *API de demonstração*, que roda no navegador com os mesmos dados e as mesmas regras do banco (`database/`).
+- **Com `VITE_API_URL`:** usa a **API REST real**, com os endpoints já planejados em [`docs/03-arquitetura.md`](docs/03-arquitetura.md). Nenhuma tela precisa ser alterada.
+
+### Qualidade
+
+| Verificação | Resultado |
+|---|---|
+| Testes unitários e de componentes (Vitest + Testing Library) | 35 testes passando (`npm test`) |
+| Lint (ESLint) | Sem erros (`npm run lint`) |
+| Teste ponta a ponta no navegador (Playwright) | 48 verificações: login, cadastro, edição, exclusão, entradas, saídas, relatórios, exportação, perfis, tema e celular |
+| Consistência com o banco | Indicadores idênticos aos do PostgreSQL: 12 produtos, 318 itens, R$ 66.514,00, 4 com estoque baixo e 42 movimentações no mês |
+
+### Como rodar o front-end
+
+Requisito: [Node.js](https://nodejs.org) 18 ou superior.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Abra o endereço mostrado no terminal (normalmente `http://localhost:5173`). Outros comandos: `npm test`, `npm run lint` e `npm run build`.
+
+---
+
+## Entregáveis do Dia 6 — Planejamento
 
 | Entregável exigido | Onde está |
 |---|---|
@@ -17,56 +91,34 @@ O **SmartStock** é uma plataforma web que ajuda empresas a controlar o estoque:
 | **Modelo do banco de dados** | [`docs/02-banco-de-dados.md`](docs/02-banco-de-dados.md) · DER em [`docs/img/02-der.png`](docs/img/02-der.png) · script em [`database/schema.sql`](database/schema.sql) |
 | **Fluxograma da arquitetura da solução** | [`docs/03-arquitetura.md`](docs/03-arquitetura.md) · imagem em [`docs/img/01-arquitetura.png`](docs/img/01-arquitetura.png) |
 | **Protótipo das telas** | [`docs/04-prototipo.md`](docs/04-prototipo.md) · protótipo navegável em [`prototipo/index.html`](prototipo/index.html) |
-| **Link do protótipo no Figma** | `<cole aqui o link do Figma>` (veja o [passo a passo](docs/04-prototipo.md#46-como-montar-o-protótipo-no-figma-e-gerar-o-link)) |
+| **Link do protótipo no Figma** | `<cole aqui o link do Figma>` |
 | **Capturas de tela do protótipo** | [`prototipo/capturas/`](prototipo/capturas/) (22 imagens) |
-| **Link do GitHub com toda a documentação** | [github.com/eduardo-kliman/kliman](https://github.com/eduardo-kliman/kliman) |
 | Planejamento (roadmap, backlog e riscos) | [`docs/05-planejamento.md`](docs/05-planejamento.md) |
-
-## Telas do protótipo
-
-| Login | Gestão de Produtos | Movimentação de Estoque |
-|---|---|---|
-| ![](prototipo/capturas/01-login.png) | ![](prototipo/capturas/03-produtos.png) | ![](prototipo/capturas/04-movimentacoes.png) |
-| **Relatórios** | **Configurações** | **Assistente de IA (Dia 9)** |
-| ![](prototipo/capturas/05-relatorios.png) | ![](prototipo/capturas/06-configuracoes.png) | ![](prototipo/capturas/02b-dashboard-assistente-ia.png) |
 
 ## Arquitetura
 
 ![Arquitetura da solução](docs/img/01-arquitetura.png)
 
-**Usuário → Front-end (HTML/CSS/JS ou React) → API REST (Node.js + Express) → PostgreSQL**, com integração futura do **N8N** (alertas por e-mail ou WhatsApp e resumo diário) e de um **Agente de IA** (chat em linguagem natural) **através da API**.
+**Usuário → Front-end (React) → API REST (Node.js + Express) → PostgreSQL**, com integração futura do **N8N** (alertas por e-mail ou WhatsApp e resumo diário) e de um **Agente de IA** (chat em linguagem natural) **através da API**.
 
 ## Estrutura do repositório
 
 ```
-smartstock/
+kliman/
 ├── README.md                  ← você está aqui
-├── docs/
-│   ├── 01-requisitos.md       ← objetivo, problema, público, RF, RNF, regras, casos de uso, benefícios
-│   ├── 02-banco-de-dados.md   ← DER, dicionário de dados, regras e views
-│   ├── 03-arquitetura.md      ← camadas, endpoints da API, integração IA/N8N, segurança
-│   ├── 04-prototipo.md        ← telas, design system, UX e guia do Figma
-│   ├── 05-planejamento.md     ← roadmap, backlog, histórias e riscos
-│   └── img/                   ← diagramas (PNG e SVG)
-├── database/
-│   ├── schema.sql             ← tabelas, triggers e views (PostgreSQL)
-│   ├── seed.sql               ← dados de exemplo
-│   └── testes_regras.sql      ← 25 testes automatizados das regras
-├── diagramas/                 ← fontes editáveis (SVG e Mermaid)
-├── prototipo/
-│   ├── index.html             ← protótipo navegável (abrir no navegador)
-│   ├── estilos.css            ← design system (tokens e componentes)
-│   ├── app.js                 ← telas e interações
-│   ├── dados.js               ← dados fictícios (iguais ao seed.sql)
-│   └── capturas/              ← capturas de tela (2x)
-└── entrega/                   ← documentação consolidada em PDF e DOCX
+├── frontend/                  ← Dia 7: aplicação React (Vite)
+│   ├── src/                   ← páginas, componentes, contextos, hooks, serviços
+│   ├── capturas/              ← capturas de tela das telas desenvolvidas
+│   └── README.md              ← detalhes técnicos do front-end
+├── app/                       ← build do front-end publicado no GitHub Pages
+├── docs/                      ← Dia 6: requisitos, banco, arquitetura, protótipo, planejamento
+├── database/                  ← Dia 6: schema.sql, seed.sql e testes das regras (PostgreSQL)
+├── diagramas/                 ← fontes editáveis dos diagramas (SVG e Mermaid)
+├── prototipo/                 ← Dia 6: protótipo navegável em HTML + capturas
+└── entrega/                   ← documentação em PDF/DOCX e vídeo de navegação do Dia 7
 ```
 
-## Como usar
-
-**Ver o protótipo:** abra `prototipo/index.html` no navegador e entre com qualquer e-mail e senha.
-
-**Criar o banco de dados (PostgreSQL 14+):**
+## Banco de dados (PostgreSQL 14+)
 
 ```bash
 createdb smartstock
@@ -77,21 +129,22 @@ psql -d smartstock -f database/testes_regras.sql   # 25 testes; não altera os d
 
 Usuários de teste (senha `SmartStock@2026`): `eduardo.meireles@smartstock.com` (Administrador), `carlos.lima@smartstock.com` (Gestor) e `beatriz.rocha@smartstock.com` (Operador).
 
-## Repositório e protótipo online
+## Publicação no GitHub Pages
 
-- **Repositório:** [github.com/eduardo-kliman/kliman](https://github.com/eduardo-kliman/kliman)
-- **Protótipo online (GitHub Pages):** para ativar, acesse *Settings → Pages*, escolha *Deploy from a branch*, depois *Branch: main* e a pasta */ (root)*, e clique em **Save**. Em 1 ou 2 minutos o protótipo abre em [eduardo-kliman.github.io/kliman/prototipo/](https://eduardo-kliman.github.io/kliman/prototipo/).
-- **Clonar o projeto:**
+1. No repositório, acesse **Settings → Pages**.
+2. Em *Source*, escolha **Deploy from a branch**; em *Branch*, escolha **main** e a pasta **/ (root)**; clique em **Save**.
+3. Em 1 ou 2 minutos ficam disponíveis:
+   - Front-end React (Dia 7): [eduardo-kliman.github.io/kliman/app/](https://eduardo-kliman.github.io/kliman/app/)
+   - Protótipo do Dia 6: [eduardo-kliman.github.io/kliman/prototipo/](https://eduardo-kliman.github.io/kliman/prototipo/)
 
-```bash
-git clone https://github.com/eduardo-kliman/kliman.git
-```
+Para atualizar a versão publicada depois de mudar o código: `cd frontend && npm run build:pages` e envie a pasta `app/` ao GitHub.
 
-## Tecnologias planejadas
+## Tecnologias
 
 | Camada | Tecnologia |
 |---|---|
-| Front-end (Dia 7) | HTML5, CSS3, JavaScript (ou React + Vite) |
+| Front-end (Dia 7) | React 18, Vite, React Router, Recharts, Lucide, CSS com design tokens |
+| Testes do front-end | Vitest, Testing Library, ESLint |
 | Back-end (Dia 8) | Node.js, Express, JWT, bcrypt |
 | Banco de dados (Dia 8) | PostgreSQL |
 | Automação e IA (Dia 9) | N8N, agente de IA com LLM |
